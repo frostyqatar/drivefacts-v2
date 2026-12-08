@@ -278,9 +278,27 @@ input:focus-visible {
 }
 .jump-input::placeholder { color: #8a807a; }
 
+/* phones and small tablets: every control on one compact line */
 @media (max-width: 760px) {
-  .dock { flex-wrap: wrap; justify-content: center; border-radius: 26px; }
-  .trail { width: 100%; justify-content: center; }
+  .stage { padding-bottom: calc(104px + env(safe-area-inset-bottom)); }
+  .dock { flex-wrap: nowrap; gap: 6px; padding: 6px 8px; }
+  .rail, .trail { gap: 6px; }
+  .timer-btn { padding: 0 14px; }
+  .jump-input { width: 72px; padding: 0 8px; }
+}
+/* narrow phones: icon-only timer, 16px field (iOS zooms below 16px),
+   timer panel spans the screen above the bar instead of overflowing */
+@media (max-width: 560px) {
+  #timeLabel { display: none; }
+  .timer-btn { padding: 0 15px; }
+  .jump-input { width: 68px; font-size: 16px; }
+  .timer-panel {
+    position: fixed;
+    left: 16px;
+    right: 16px;
+    bottom: calc(max(16px, env(safe-area-inset-bottom)) + 85px);
+    width: auto;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   *,
