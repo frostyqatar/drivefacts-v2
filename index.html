@@ -369,6 +369,13 @@ const CARDS = [{"id":"d01c01","ord":1,"topic":"Mathematics","title":"Zero took c
    hop across days. Reorder it so the reader walks day 1 -> day 30. */
 CARDS.sort(function (a, b) { return (a.day - b.day) || (a.ord - b.ord); });
 
+/* focus the reader for now: leadership / management lane only.
+   Everything else (sciences, history, languages ...) stays out. */
+const KEEP_TOPICS = new Set(["Big Ideas", "Leadership", "Project Management", "Management"]);
+for (let i = CARDS.length - 1; i >= 0; i--) {
+  if (!KEEP_TOPICS.has(CARDS[i].topic)) CARDS.splice(i, 1);
+}
+
 const total = CARDS.length;
 
 const DWELL = [
@@ -568,6 +575,32 @@ jumpForm.addEventListener("submit", function (e) {
   if (!n) { jumpInput.value = String(index + 1); return; }
   goTo(n);
   jumpInput.blur(); // release focus so the phone keyboard closes / the bar can fade
+});
+/* phone number keypads have no Enter key: the field commits itself a
+   moment after you stop typing (and on blur), so typing a number is
+   enough on its own. Out-of-range values are ignored until they are
+   valid; Enter still commits immediately on desktop. */
+let jumpTimer = 0;
+function commitJump() {
+  if (jumpTimer) { window.clearTimeout(jumpTimer); jumpTimer = 0; }
+  const n = Number(jumpInput.value);
+  if (n >= 1 && n <= total) goTo(n);
+}
+jumpInput.addEventListener("input", function () {
+  if (jumpTimer) window.clearTimeout(jumpTimer);
+  jumpTimer = window.setTimeout(commitJump, 350);
+});
+/* the field is pre-filled with the current card number, so tapping it
+   clears it: you then type the number you want with nothing to append
+   to (tap 33 -> card 33, never card 133). Synchronous, so no race
+   with the first keystroke the way select() has. On blur the field
+   goes back to showing where you are. */
+jumpInput.addEventListener("focus", function () {
+  jumpInput.value = "";
+});
+jumpInput.addEventListener("blur", function () {
+  commitJump();
+  jumpInput.value = String(index + 1);
 });
 jumpInput.addEventListener("keydown", function (e) {
   if (e.key === "Escape") {
